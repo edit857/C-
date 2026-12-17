@@ -77,20 +77,38 @@
 
 
 #include <stdio.h>
-int findmax(int arr[], int n) {
+#include <stdlib.h>
+
+int findmax(const int arr[], int n) {
 	int max = arr[0];
-	for (int i = 0; i < n; i ++ ) {
+	for (int i = 1; i < n; i++) {
 		if (arr[i] > max) max = arr[i];
 	}
 	return max;
 }
-int main() {
+int main(void) {
 	int n;
-	scanf("%d", &n);
-	int arr[105];
+	if (scanf("%d", &n) != 1 || n < 1) {
+		fprintf(stderr, "invalid input: n must be a positive integer\n");
+		return EXIT_FAILURE;
+	}
+	if ((size_t)n > (size_t)-1 / sizeof(int)) {
+		fprintf(stderr, "input is too large\n");
+		return EXIT_FAILURE;
+	}
+	int* arr = malloc((size_t)n * sizeof(*arr));
+	if (arr == NULL) {
+		fprintf(stderr, "out of memory\n");
+		return EXIT_FAILURE;
+	}
 	for (int i = 0; i < n; i++) {
-		scanf("%d", &arr[i]);
+		if (scanf("%d", &arr[i]) != 1) {
+			fprintf(stderr, "invalid input: expected %d integers\n", n);
+			free(arr);
+			return EXIT_FAILURE;
+		}
 	}
 	printf("%d\n", findmax(arr, n));
+	free(arr);
 	return 0;
 }
